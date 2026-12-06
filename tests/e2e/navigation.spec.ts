@@ -19,7 +19,7 @@ test.describe("navegação e biblioteca", () => {
     expect(await cards.count()).toBeGreaterThan(0);
 
     await page.goto("/biblioteca?categoria=canecas");
-    await expect(page.getByRole("heading", { name: "Canecas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Canecas", exact: true })).toBeVisible();
     await expect(cards.first()).toBeVisible({ timeout: 15_000 });
     expect(await cards.count()).toBeGreaterThan(0);
   });
