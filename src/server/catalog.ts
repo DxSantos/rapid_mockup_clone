@@ -186,6 +186,10 @@ function normalizeMockup(
       icon: text(preview.icon, 40, current?.preview.icon ?? "Package"),
     },
     model3d,
+    modelUrl:
+      typeof body.modelUrl === "string" && body.modelUrl.trim() !== ""
+        ? body.modelUrl.trim().slice(0, 4_000_000)
+        : (current?.modelUrl ?? null),
     printArea: {
       widthCm: printWidthCm,
       heightCm: printHeightCm,

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { Artwork, Mockup, Model3D } from "@/lib/types";
 import { getArtworkLayers } from "@/lib/artwork";
 import { composeArtworkLayers, loadArtworkImages } from "@/lib/composeArtwork";
+import { GltfModel } from "./GltfModel";
 
 /** 1 cm = 0.01 unidades de cena. */
 const CM = 0.01;
@@ -393,6 +394,12 @@ function ArtworkDecal({ mockup, texture }: { mockup: Mockup; texture: THREE.Text
 export function MockupModel({ mockup, artwork }: Props) {
   const texture = useArtworkTexture(mockup, artwork);
   const { h } = dims(mockup);
+
+  // Modelo 3D real (GLB/glTF) quando disponível; senão geometria paramétrica.
+  const modelUrl = (mockup as Mockup & { modelUrl?: string | null }).modelUrl ?? null;
+  if (modelUrl) {
+    return <GltfModel url={modelUrl} texture={texture} applyArtwork={Boolean(texture)} />;
+  }
 
   return (
     <group position={[0, -h / 2, 0]}>

@@ -35,6 +35,8 @@ export interface Mockup {
   preview: { from: string; to: string; icon: string };
   /** Modelo 3D aplicável (geometria paramétrica) ou null. */
   model3d: Model3D;
+  /** Modelo 3D real (GLB/glTF data URL ou URL pública) quando disponível. */
+  modelUrl?: string | null;
   printArea: PrintArea;
   dimensions: { widthCm: number; heightCm: number; depthCm?: number };
   textures: string[];
