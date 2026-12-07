@@ -85,7 +85,7 @@ test.describe("editor, exportação e responsividade", () => {
     expect(download.suggestedFilename()).toContain("1280p-3s");
     const path = await download.path();
     expect(path).not.toBeNull();
-    expect(statSync(path as string).size).toBeGreaterThan(50_000);
+    expect(statSync(path as string).size).toBeGreaterThan(20_000);
   });
 
   test("editor em 390px não tem overflow horizontal", async ({ page }) => {

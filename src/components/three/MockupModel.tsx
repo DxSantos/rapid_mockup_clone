@@ -172,20 +172,47 @@ function ProductBody({ mockup }: { mockup: Mockup }) {
   switch (mockup.model3d) {
     case "caneca": {
       const r = w / 2;
+      const wall = Math.max(0.0018, r * 0.07);
+      const inner = r - wall;
+      const interior = "#d9d9dc";
       return (
         <group>
+          {/* Corpo externo (parede dupla: abre no topo). */}
           <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[r, r * 0.93, h, 48, 1, false]} />
+            <cylinderGeometry args={[r, r * 0.97, h, 72, 1, true]} />
+            <meshPhysicalMaterial
+              color={color}
+              roughness={0.13}
+              metalness={0}
+              clearcoat={1}
+              clearcoatRoughness={0.12}
+              envMapIntensity={1.25}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          {/* Fundo externo. */}
+          <mesh position={[0, -h / 2 + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[r * 0.97, 72]} />
             {mat}
           </mesh>
-          {/* Alça à direita (anel no plano XY, conectado ao corpo). */}
-          <mesh position={[r * 1.02, h * 0.02, 0]} scale={[1, 1.12, 1]} castShadow>
-            <torusGeometry args={[r * 0.44, r * 0.11, 16, 44]} />
-            {mat}
+          {/* Parede interna (cavidade escura). */}
+          <mesh position={[0, h * 0.02, 0]}>
+            <cylinderGeometry args={[inner, inner, h * 0.955, 72, 1, true]} />
+            <meshStandardMaterial color={interior} roughness={0.45} metalness={0} side={THREE.BackSide} />
           </mesh>
-          {/* Borda superior. */}
+          {/* Fundo interno. */}
+          <mesh position={[0, -h / 2 + h * 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[inner, 72]} />
+            <meshStandardMaterial color={interior} roughness={0.45} metalness={0} />
+          </mesh>
+          {/* Borda arredondada. */}
           <mesh position={[0, h / 2, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <torusGeometry args={[r, r * 0.045, 10, 48]} />
+            <torusGeometry args={[(r + inner) / 2, wall / 2, 18, 72]} />
+            {mat}
+          </mesh>
+          {/* Alça vazada (arco aberto voltado ao corpo). */}
+          <mesh position={[r * 0.96, h * 0.02, 0]} rotation={[0, 0, Math.PI * 1.25]} castShadow>
+            <torusGeometry args={[r * 0.52, r * 0.1, 22, 64, Math.PI * 1.5]} />
             {mat}
           </mesh>
         </group>

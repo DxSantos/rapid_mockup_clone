@@ -131,6 +131,34 @@ function StageBackground({ stageBg }: { stageBg: string }) {
   return null;
 }
 
+/** Fundo de estúdio com gradiente suave (estilo foto de produto). */
+function StudioBackdrop() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 8;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+      gradient.addColorStop(0, "#f7f8fa");
+      gradient.addColorStop(0.55, "#eceef2");
+      gradient.addColorStop(1, "#dcdfe5");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 8, 256);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
+  return (
+    <mesh scale={[1, 1, 1]}>
+      <sphereGeometry args={[60, 32, 32]} />
+      <meshBasicMaterial map={texture} side={THREE.BackSide} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
+}
+
 /** Órbita com amortecimento (arrastar para girar, roda para zoom). */
 function OrbitRig({ controlsRef }: { controlsRef: React.RefObject<OrbitControls | null> }) {
   const camera = useThree((s) => s.camera);
@@ -605,6 +633,7 @@ export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
           }
         >
           <StageBackground stageBg={stageBg} />
+          {stageBg !== "transparent" ? <StudioBackdrop /> : null}
           <StudioLighting />
           <OrbitRig controlsRef={controlsRef} />
           {/* Piso invisível que recebe a sombra de contato. */}
