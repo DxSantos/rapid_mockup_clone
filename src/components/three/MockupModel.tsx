@@ -139,12 +139,13 @@ function ProductBody({ mockup }: { mockup: Mockup }) {
   const shirtGeo = useMemo(() => {
     if (mockup.model3d !== "camiseta") return null;
     const geo = new THREE.ExtrudeGeometry(shirtShape(w, h), {
-      depth: d * 0.35,
+      depth: d * 0.32,
       bevelEnabled: true,
-      bevelThickness: h * 0.015,
-      bevelSize: h * 0.015,
-      bevelSegments: 2,
+      bevelThickness: h * 0.05,
+      bevelSize: h * 0.05,
+      bevelSegments: 6,
     });
+    geo.computeVertexNormals();
     geo.center();
     return geo;
   }, [mockup.model3d, w, h, d]);
@@ -154,8 +155,18 @@ function ProductBody({ mockup }: { mockup: Mockup }) {
     return new THREE.LatheGeometry(bottleProfile(w / 2, h), 48);
   }, [mockup.model3d, w, h]);
 
-  const mat = (
+  const mat = isFabric ? (
     <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />
+  ) : (
+    <meshPhysicalMaterial
+      color={color}
+      roughness={0.16}
+      metalness={0}
+      clearcoat={0.9}
+      clearcoatRoughness={0.18}
+      envMapIntensity={1.15}
+      sheen={0}
+    />
   );
 
   switch (mockup.model3d) {

@@ -67,7 +67,7 @@ function StudioLighting() {
     const room = new RoomEnvironment();
     const target = pmrem.fromScene(room, 0.04);
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.35;
+    scene.environmentIntensity = 0.9;
 
     return () => {
       scene.environment = null;
@@ -187,7 +187,7 @@ function Framing({
     const radius = Math.max(0.04, box.getBoundingSphere(new THREE.Sphere()).radius);
     const perspective = camera as THREE.PerspectiveCamera;
     const fovRad = (perspective.fov * Math.PI) / 180;
-    const distance = (radius / Math.tan(fovRad / 2)) * 1.35;
+    const distance = (radius / Math.tan(fovRad / 2)) * 1.7;
 
     camera.position.copy(center).addScaledVector(new THREE.Vector3(0.4, 0.3, 1).normalize(), distance);
     perspective.near = Math.max(0.01, distance / 100);
@@ -588,7 +588,7 @@ export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
   return (
     <div
       data-testid="scene-3d"
-      className={`relative flex min-h-[440px] flex-1 items-center justify-center overflow-hidden p-4 sm:p-6 lg:p-8 ${
+      className={`relative flex min-h-[440px] min-w-0 flex-1 items-center justify-center overflow-hidden p-4 sm:p-6 lg:p-8 ${
         stageBg === "transparent" ? "bg-checker" : "bg-slate-100"
       }`}
     >

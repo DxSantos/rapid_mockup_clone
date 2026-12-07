@@ -462,7 +462,7 @@ export function Editor({ mockup }: Props) {
   }, [exporting, createShare, cacheShare, mockup, projectName, artwork, stageBg, session, shareValidity]);
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] flex-col">
+    <div className="flex h-[calc(100vh-5rem)] flex-col overflow-hidden">
       <input
         ref={inputRef}
         type="file"
@@ -591,7 +591,7 @@ export function Editor({ mockup }: Props) {
       </header>
 
       {/* Corpo: palco + painel */}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         {viewMode === "3d" ? (
           <MockupScene
             mockup={mockup}

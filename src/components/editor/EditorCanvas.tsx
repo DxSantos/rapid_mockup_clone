@@ -144,7 +144,7 @@ export function EditorCanvas({ mockup, onPickFile, onDropFile }: Props) {
 
   return (
     <div
-      className="relative flex min-h-[440px] flex-1 items-center justify-center overflow-auto bg-slate-100 p-4 sm:p-6 lg:p-8"
+      className="relative flex min-h-[440px] min-w-0 flex-1 items-center justify-center overflow-auto bg-slate-100 p-4 sm:p-6 lg:p-8"
       onDragOver={(e) => {
         e.preventDefault();
         setDropActive(true);

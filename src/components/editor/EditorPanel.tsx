@@ -183,7 +183,7 @@ export function EditorPanel({
   );
 
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-6 overflow-y-auto border-t border-slate-200 bg-white p-5 lg:w-80 lg:border-l lg:border-t-0">
+    <aside className="flex w-full shrink-0 flex-col gap-6 overflow-y-auto border-t border-slate-200 bg-white p-5 lg:w-72 lg:border-l lg:border-t-0 xl:w-80">
       <section>
         <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Imagem da arte</h3>
         <div className="mt-3 flex gap-2">

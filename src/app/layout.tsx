@@ -32,11 +32,11 @@ export default function RootLayout({
     <html lang="pt-BR">
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <StoreHydrator />
-        <div className="flex min-h-screen bg-slate-50">
+        <div className="flex min-h-screen overflow-x-hidden bg-slate-50">
           <Sidebar />
-          <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-0">
+          <div className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
             <TopBar />
-            <main className="flex-1">{children}</main>
+            <main className="min-w-0 flex-1">{children}</main>
           </div>
         </div>
       </body>
