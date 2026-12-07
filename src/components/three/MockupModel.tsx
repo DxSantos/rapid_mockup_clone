@@ -172,47 +172,50 @@ function ProductBody({ mockup }: { mockup: Mockup }) {
   switch (mockup.model3d) {
     case "caneca": {
       const r = w / 2;
-      const wall = Math.max(0.0018, r * 0.07);
+      const wall = Math.max(0.0022, r * 0.1);
       const inner = r - wall;
-      const interior = "#d9d9dc";
+      const interior = "#c7c7cc";
+      const ceramic = (
+        <meshPhysicalMaterial
+          color={color}
+          roughness={0.14}
+          metalness={0}
+          clearcoat={1}
+          clearcoatRoughness={0.12}
+          envMapIntensity={1.2}
+          side={THREE.DoubleSide}
+        />
+      );
       return (
         <group>
-          {/* Corpo externo (parede dupla: abre no topo). */}
+          {/* Corpo externo (abre no topo). */}
           <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[r, r * 0.97, h, 72, 1, true]} />
-            <meshPhysicalMaterial
-              color={color}
-              roughness={0.13}
-              metalness={0}
-              clearcoat={1}
-              clearcoatRoughness={0.12}
-              envMapIntensity={1.25}
-              side={THREE.DoubleSide}
-            />
+            <cylinderGeometry args={[r, r * 0.98, h, 72, 1, true]} />
+            {ceramic}
           </mesh>
           {/* Fundo externo. */}
           <mesh position={[0, -h / 2 + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-            <circleGeometry args={[r * 0.97, 72]} />
+            <circleGeometry args={[r * 0.98, 72]} />
             {mat}
           </mesh>
-          {/* Parede interna (cavidade escura). */}
+          {/* Parede interna da cavidade. */}
           <mesh position={[0, h * 0.02, 0]}>
             <cylinderGeometry args={[inner, inner, h * 0.955, 72, 1, true]} />
-            <meshStandardMaterial color={interior} roughness={0.45} metalness={0} side={THREE.BackSide} />
+            <meshStandardMaterial color={interior} roughness={0.5} metalness={0} side={THREE.BackSide} />
           </mesh>
-          {/* Fundo interno. */}
-          <mesh position={[0, -h / 2 + h * 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          {/* Fundo interno da cavidade. */}
+          <mesh position={[0, -h / 2 + h * 0.14, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <circleGeometry args={[inner, 72]} />
-            <meshStandardMaterial color={interior} roughness={0.45} metalness={0} />
+            <meshStandardMaterial color={interior} roughness={0.5} metalness={0} />
           </mesh>
-          {/* Borda arredondada. */}
+          {/* Borda arredondada do aro. */}
           <mesh position={[0, h / 2, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <torusGeometry args={[(r + inner) / 2, wall / 2, 18, 72]} />
+            <torusGeometry args={[(r + inner) / 2, wall / 2, 20, 72]} />
             {mat}
           </mesh>
-          {/* Alça vazada (arco aberto voltado ao corpo). */}
-          <mesh position={[r * 0.96, h * 0.02, 0]} rotation={[0, 0, Math.PI * 1.25]} castShadow>
-            <torusGeometry args={[r * 0.52, r * 0.1, 22, 64, Math.PI * 1.5]} />
+          {/* Alça em "D" totalmente por fora (base reta tocando o corpo). */}
+          <mesh position={[r, h * 0.04, 0]} rotation={[0, 0, -Math.PI / 2]} castShadow>
+            <torusGeometry args={[r * 0.52, r * 0.085, 20, 56, Math.PI]} />
             {mat}
           </mesh>
         </group>

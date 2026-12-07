@@ -215,10 +215,9 @@ function Framing({
     const radius = Math.max(0.04, box.getBoundingSphere(new THREE.Sphere()).radius);
     const perspective = camera as THREE.PerspectiveCamera;
     const fovRad = (perspective.fov * Math.PI) / 180;
-    const distance = (radius / Math.tan(fovRad / 2)) * 1.55;
+    const distance = (radius / Math.tan(fovRad / 2)) * 1.7;
 
-    // Vista 3/4 de cima (como fotos de produto): azimute ~32°, elevação ~28°.
-    camera.position.copy(center).addScaledVector(new THREE.Vector3(0.62, 0.62, 1).normalize(), distance);
+    camera.position.copy(center).addScaledVector(new THREE.Vector3(0.4, 0.3, 1).normalize(), distance);
     perspective.near = Math.max(0.01, distance / 100);
     perspective.far = distance * 40;
     perspective.updateProjectionMatrix();
@@ -640,7 +639,7 @@ export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
           {/* Piso invisível que recebe a sombra de contato. */}
           <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
             <planeGeometry args={[24, 24]} />
-            <shadowMaterial transparent opacity={0.28} />
+            <shadowMaterial transparent opacity={0.16} />
           </mesh>
           <group ref={modelRef}>
             <MockupModel mockup={mockup} artwork={artwork} />
