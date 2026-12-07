@@ -163,17 +163,17 @@ function ProductBody({ mockup }: { mockup: Mockup }) {
       const r = w / 2;
       return (
         <group>
-          <mesh>
+          <mesh castShadow receiveShadow>
             <cylinderGeometry args={[r, r * 0.93, h, 48, 1, false]} />
             {mat}
           </mesh>
-          {/* Alça à direita. */}
-          <mesh position={[r * 1.02, h * 0.04, 0]}>
-            <torusGeometry args={[r * 0.52, r * 0.13, 14, 40, Math.PI * 1.35]} />
+          {/* Alça à direita (anel no plano XY, conectado ao corpo). */}
+          <mesh position={[r * 1.02, h * 0.02, 0]} scale={[1, 1.12, 1]} castShadow>
+            <torusGeometry args={[r * 0.44, r * 0.11, 16, 44]} />
             {mat}
           </mesh>
           {/* Borda superior. */}
-          <mesh position={[0, h / 2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh position={[0, h / 2, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <torusGeometry args={[r, r * 0.045, 10, 48]} />
             {mat}
           </mesh>
@@ -349,7 +349,7 @@ function ArtworkDecal({ mockup, texture }: { mockup: Mockup; texture: THREE.Text
     const centerY = h / 2 - (area.y + area.height / 2) * h;
 
     return (
-      <mesh position={[0, centerY, 0]} renderOrder={2}>
+      <mesh position={[0, centerY, 0]} renderOrder={2} castShadow>
         <cylinderGeometry
           args={[r * 1.004, r * 1.004, patchH, 40, 1, true, thetaStart, thetaLength]}
         />
@@ -373,7 +373,7 @@ function ArtworkDecal({ mockup, texture }: { mockup: Mockup; texture: THREE.Text
   const z = d / 2 + 0.0015;
 
   return (
-    <mesh position={[cx, cy, z]} renderOrder={2}>
+    <mesh position={[cx, cy, z]} renderOrder={2} castShadow>
       <planeGeometry args={[pw, ph]} />
       <meshStandardMaterial
         map={texture}

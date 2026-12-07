@@ -33,6 +33,8 @@ export interface Mockup {
   badge: Badge;
   /** Gradiente usado na arte de pré-visualização. */
   preview: { from: string; to: string; icon: string };
+  /** Imagem fotográfica de apresentação (opcional). */
+  previewImage?: string | null;
   /** Modelo 3D aplicável (geometria paramétrica) ou null. */
   model3d: Model3D;
   /** Modelo 3D real (GLB/glTF data URL ou URL pública) quando disponível. */

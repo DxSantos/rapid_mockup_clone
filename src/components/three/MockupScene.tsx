@@ -60,13 +60,14 @@ interface Mp4Recorder {
 function StudioLighting() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
+  const key = useRef<THREE.DirectionalLight>(null);
 
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
     const room = new RoomEnvironment();
     const target = pmrem.fromScene(room, 0.04);
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.5;
+    scene.environmentIntensity = 0.35;
 
     return () => {
       scene.environment = null;
@@ -84,12 +85,38 @@ function StudioLighting() {
 
   return (
     <>
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[4, 6, 5]} intensity={1.8} />
-      <directionalLight position={[-5, 2, -4]} intensity={0.6} />
-      <directionalLight position={[0, -3, 3]} intensity={0.25} />
+      <ambientLight intensity={0.5} />
+      <hemisphereLight args={[0xffffff, 0x9aa4b2, 0.5]} />
+      <directionalLight
+        ref={key}
+        position={[3, 6, 4]}
+        intensity={2.4}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0005}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-0.4, 0.4, 0.4, -0.4, 0.01, 20]} />
+      </directionalLight>
+      <directionalLight position={[-5, 2, -4]} intensity={0.7} />
+      <directionalLight position={[0, -3, 3]} intensity={0.2} />
     </>
   );
+}
+
+/** Habilita sombras em todas as malhas do modelo. */
+function useShadowCaster(modelRef: React.RefObject<THREE.Group | null>, deps: unknown[]) {
+  useEffect(() => {
+    const model = modelRef.current;
+    if (!model) return;
+    model.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (mesh.isMesh) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 }
 
 /** Fundo do render: cor do palco ou alfa quando "transparent". */
@@ -133,10 +160,12 @@ function OrbitRig({ controlsRef }: { controlsRef: React.RefObject<OrbitControls 
 function Framing({
   modelRef,
   controlsRef,
+  groundRef,
   frameKey,
 }: {
   modelRef: React.RefObject<THREE.Group | null>;
   controlsRef: React.RefObject<OrbitControls | null>;
+  groundRef?: React.RefObject<THREE.Mesh | null>;
   frameKey: string;
 }) {
   const camera = useThree((s) => s.camera);
@@ -148,6 +177,11 @@ function Framing({
 
     const box = new THREE.Box3().setFromObject(model);
     if (box.isEmpty() || !Number.isFinite(box.min.x)) return;
+
+    // Posiciona o chão exatamente na base do modelo (sombra de contato).
+    if (groundRef?.current) {
+      groundRef.current.position.y = box.min.y + 0.0005;
+    }
 
     const center = box.getCenter(new THREE.Vector3());
     const radius = Math.max(0.04, box.getBoundingSphere(new THREE.Sphere()).radius);
@@ -525,11 +559,13 @@ async function recordMediaRecorder(canvas: HTMLCanvasElement, durationMs: number
 export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
   const modelRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const groundRef = useRef<THREE.Mesh>(null);
   const rigRef = useRef<SpinRig>({ spinning: false, start: 0, duration: 1, baseY: 0 });
   const mp4Ref = useRef<Mp4Recorder | null>(null);
   const [frameNonce, setFrameNonce] = useState(0);
   const requestFrame = useCallback(() => setFrameNonce((n) => n + 1), []);
   const frameKey = `${mockup.id}#${frameNonce}`;
+  useShadowCaster(modelRef, [frameKey]);
 
   // Encerra gravação pendente se a cena for desmontada.
   useEffect(
@@ -558,6 +594,7 @@ export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
     >
       <div className="absolute inset-0">
         <Canvas
+          shadows
           dpr={[1, 2]}
           gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
           camera={{ fov: 35, near: 0.05, far: 200, position: [1.2, 0.9, 2.6] }}
@@ -570,10 +607,15 @@ export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
           <StageBackground stageBg={stageBg} />
           <StudioLighting />
           <OrbitRig controlsRef={controlsRef} />
+          {/* Piso invisível que recebe a sombra de contato. */}
+          <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[24, 24]} />
+            <shadowMaterial transparent opacity={0.28} />
+          </mesh>
           <group ref={modelRef}>
             <MockupModel mockup={mockup} artwork={artwork} />
           </group>
-          <Framing modelRef={modelRef} controlsRef={controlsRef} frameKey={frameKey} />
+          <Framing modelRef={modelRef} controlsRef={controlsRef} groundRef={groundRef} frameKey={frameKey} />
           <SceneRuntime
             modelRef={modelRef}
             controlsRef={controlsRef}
