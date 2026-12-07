@@ -4,29 +4,28 @@ import type { Mockup } from "./types";
  * Imagens de apresentação dos produtos (geradas pelo próprio projeto —
  * conteúdo original, sem assets proprietários de terceiros).
  *
- * O mapeamento permite variar o cenário por produto (estúdio, cozinha,
- * expositor etc.) aproximando a vitrine de um catálogo fotográfico real.
+ * O mapeamento varia o cenário por produto (estúdio, cozinha, expositor,
+ * dupla) para que a vitrine não repita a mesma arte.
  */
 
 const BY_ID: Record<string, string> = {
-  // canecas — cenários
-  "caneca-na-cozinha": "/mockups/mug-kitchen.jpg",
-  "duas-canecas-na-cozinha": "/mockups/mug-kitchen.jpg",
-  "tres-canecas-quintal": "/mockups/mug-kitchen.jpg",
-  "caneca-deitada-varanda": "/mockups/mug-kitchen.jpg",
-  "agenda-na-varanda": "/mockups/mug-kitchen.jpg",
+  // canecas — cenários variados
+  "caneca-coffee": "/mockups/mug-white.jpg",
+  "caneca-trimestral": "/mockups/mug-white.jpg",
+  "caneca-estampa": "/mockups/mug-white.jpg",
+  "caneca-concha": "/mockups/mug-kitchen.jpg",
+  "caneca-bebida": "/mockups/mug-duo.jpg",
   "caneca-expositor": "/mockups/mug-stand.jpg",
-  "agenda-no-expositor": "/mockups/mug-stand.jpg",
-  "duas-canecas": "/mockups/mug-duo.jpg",
-  "duas-canecas-separadas": "/mockups/mug-duo.jpg",
-  "duas-canecas-separadas-praca": "/mockups/mug-duo.jpg",
-  "tres-canecas": "/mockups/mug-duo.jpg",
-  "tres-canecas-arte": "/mockups/mug-duo.jpg",
-  "tres-canecas-arte-parque": "/mockups/mug-duo.jpg",
-  "caneca-mais-arte": "/mockups/mug-duo.jpg",
   // camisetas
-  "camiseta-masculina-cabide": "/mockups/tshirt-hanger.jpg",
+  "camiseta-masculina": "/mockups/tshirt-white.jpg",
+  "camiseta-feminina": "/mockups/tshirt-white.jpg",
+  "camiseta-infantil": "/mockups/tshirt-white.jpg",
   "camiseta-masculina-caminhando": "/mockups/tshirt-hanger.jpg",
+  "camiseta-masculina-cabide": "/mockups/tshirt-hanger.jpg",
+  // agendas
+  "agenda": "/mockups/notebook.jpg",
+  "agenda-na-varanda": "/mockups/mug-kitchen.jpg",
+  "agenda-no-expositor": "/mockups/mug-stand.jpg",
 };
 
 const BY_MODEL: Record<string, string> = {

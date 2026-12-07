@@ -215,9 +215,10 @@ function Framing({
     const radius = Math.max(0.04, box.getBoundingSphere(new THREE.Sphere()).radius);
     const perspective = camera as THREE.PerspectiveCamera;
     const fovRad = (perspective.fov * Math.PI) / 180;
-    const distance = (radius / Math.tan(fovRad / 2)) * 1.7;
+    const distance = (radius / Math.tan(fovRad / 2)) * 1.55;
 
-    camera.position.copy(center).addScaledVector(new THREE.Vector3(0.4, 0.3, 1).normalize(), distance);
+    // Vista 3/4 de cima (como fotos de produto): azimute ~32°, elevação ~28°.
+    camera.position.copy(center).addScaledVector(new THREE.Vector3(0.62, 0.62, 1).normalize(), distance);
     perspective.near = Math.max(0.01, distance / 100);
     perspective.far = distance * 40;
     perspective.updateProjectionMatrix();
