@@ -15,7 +15,8 @@
     "lighting": "studio",
     "renderSettings": "pbr",
     "createdAt": "2026-08-02",
-    "uses": 342
+    "uses": 342,
+    "modelUrl": "/models/teacup.glb"
   },
   {
     "id": "caneca-bebida",
@@ -33,7 +34,8 @@
     "lighting": "studio",
     "renderSettings": "pbr",
     "createdAt": "2026-07-28",
-    "uses": 214
+    "uses": 214,
+    "modelUrl": "/models/teacup.glb"
   },
   {
     "id": "camiseta-masculina",
@@ -87,7 +89,8 @@
     "lighting": "studio",
     "renderSettings": "pbr",
     "createdAt": "2026-07-05",
-    "uses": 156
+    "uses": 156,
+    "modelUrl": "/models/thermos.glb"
   },
   {
     "id": "garrafa-squeeze",
@@ -105,7 +108,8 @@
     "lighting": "studio",
     "renderSettings": "pbr",
     "createdAt": "2026-06-28",
-    "uses": 132
+    "uses": 132,
+    "modelUrl": "/models/thermos.glb"
   },
   {
     "id": "copo-xicara",

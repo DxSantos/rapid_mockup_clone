@@ -54,6 +54,24 @@ export function GltfModel({ url, texture = null, applyArtwork = true }: Props) {
           root.scale.multiplyScalar(scale);
         }
 
+        // Malha principal (maior volume): é nela que a arte é aplicada por UV,
+        // evitando tingir bases, pires, alças ou detalhes do modelo.
+        let mainMesh: THREE.Mesh | null = null;
+        let mainVolume = -1;
+        root.updateMatrixWorld(true);
+        root.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const mbox = new THREE.Box3().setFromObject(mesh);
+          const msize = mbox.getSize(new THREE.Vector3());
+          const volume = msize.x * msize.y * msize.z;
+          if (volume > mainVolume) {
+            mainVolume = volume;
+            mainMesh = mesh;
+          }
+        });
+        root.userData.mainMesh = mainMesh;
+
         root.traverse((obj) => {
           const mesh = obj as THREE.Mesh;
           if (!mesh.isMesh) return;
@@ -82,18 +100,20 @@ export function GltfModel({ url, texture = null, applyArtwork = true }: Props) {
     };
   }, [loader, url]);
 
-  // Aplicar/atualizar a textura da arte nos materiais (UV).
+  // Aplicar/atualizar a textura da arte (UV) apenas na malha principal.
   useEffect(() => {
     if (!model) return;
+    const mainMesh = model.userData.mainMesh as THREE.Mesh | null | undefined;
     model.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh) return;
+      const isMain = !mainMesh || mesh === mainMesh;
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of mats) {
         const std = material as THREE.MeshStandardMaterial;
         if (!("map" in std)) continue;
         const original = (material.userData.originalMap as THREE.Texture | null) ?? null;
-        if (applyArtwork && texture) std.map = texture;
+        if (applyArtwork && texture && isMain) std.map = texture;
         else std.map = original;
         std.needsUpdate = true;
       }

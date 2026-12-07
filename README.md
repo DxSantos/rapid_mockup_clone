@@ -13,7 +13,7 @@ Plataforma web para criar apresentações comerciais de produtos com artes perso
 
 - **Next.js 15** (App Router, Route Handlers, Turbopack) + **React 19** + **TypeScript**
 - **Tailwind CSS v4**
-- **Three.js** + **React Three Fiber** (geometrias paramétricas, UV mapping, captura PNG/GLB)
+- **Three.js** + **React Three Fiber** (modelos paramétricos e **GLB reais**, UV mapping, captura PNG/GLB)
 - **Zustand** (estado do app, editor e links compartilhados)
 - **mp4-muxer + WebCodecs** (vídeo MP4 do turntable, com fallback MediaRecorder)
 - Persistência server-side em JSON (`.data/db.json`) isolada em `src/server/store.ts`, com adaptador opcional Prisma/PostgreSQL (`src/server/prismaClient.ts`, ativado por `DATABASE_URL`).
@@ -59,7 +59,7 @@ Os usuários de demonstração são criados de forma idempotente no primeiro log
 - **Biblioteca** com 27 mockups, busca, filtros por categoria, favoritos, ordenação e paginação.
 - **Composição multiobjeto**: editor aceita múltiplas imagens como objetos sobre a mesma área de impressão (adicionar, remover, mover, redimensionar, girar), com biblioteca de cenas salvas.
 - **Editor 2D** com upload validado (PNG/JPG/WEBP até 10 MB), área de impressão, arraste, escala, rotação, centralizar/ajustar/girar, zoom, undo/redo, fundo do palco e salvamento de projeto.
-- **Editor 3D** com modelo paramétrico por produto, órbita/zoom, iluminação por ambiente e arte aplicada por UV.
+- **Editor 3D** com modelo paramétrico por produto ou **GLB real** (quando o produto define `modelUrl`), órbita/zoom, iluminação por ambiente e arte aplicada por UV na malha principal do modelo.
 - **Exportação** em PNG (1080, 2K e 4K), MP4 (duração e resolução configuráveis) e GLB, com controle de cota por plano.
 - **Link 3D** publicado no servidor, com validade configurável (7/30/90 dias ou permanente), rota pública `/compartilhar/[token]` e cache local para uso offline.
 - **Autenticação** por cookie de sessão httpOnly assinado (HMAC SHA-256) e senha com scrypt.
@@ -153,6 +153,7 @@ A bateria cobre navegação, biblioteca, upload e manipulação de arte, salvame
 - O envio de e-mail ainda não está integrado: em desenvolvimento/teste a API devolve o token de recuperação; em produção, defina `AUTH_EXPOSE_RESET=0` e conecte um provedor transacional.
 - Os links 3D são publicados no servidor e armazenados também em `localStorage` como cache; links antigos criados apenas no navegador continuam funcionando localmente.
 - O catálogo administrativo permite criar/editar/ocultar mockups e criar/renomear/remover categorias; o upload de modelos GLB/glTF e de imagens de preview em object storage é o próximo incremento do admin.
+- Modelos 3D reais de produto (`public/models/*.glb`) são assets **CC0** obtidos do [Grab3D](https://grab3d.com/models/): xícara (`tea-cup`) para os mockups de caneca e garrafa térmica (`thermos`) para os de garrafa. Os demais produtos usam geometria paramétrica. A arte é aplicada por UV na malha de maior volume, preservando bases, pires, tampas e alças.
 - O editor mantém um espelho local (Zustand) e sincroniza com a API quando há sessão; conflitos offline ainda não têm resolução automática.
 - Próximos passos sugeridos: upload de artefatos em object storage, provedor de e-mail e cobrança real dos planos.
 
