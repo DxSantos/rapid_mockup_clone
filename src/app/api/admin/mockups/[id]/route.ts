@@ -6,7 +6,7 @@ import {
   updateCatalogMockup,
 } from "@/server/catalog";
 import { asObject, fail, ok } from "@/server/http";
-import { MAX_UPLOAD_SIZE, isModel3DType } from "@/lib/validators";
+import { isModel3DType } from "@/lib/validators";
 
 /** PATCH /api/admin/mockups/:id — edita (custom ou base) ou restaura um item base. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -63,6 +63,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     // JSON tradicional
     const body = asObject(await request.json().catch(() => ({})));
+    if (body.restore === true) {
+      return ok(await restoreCatalogMockup(id));
+    }
     return ok(await updateCatalogMockup(id, body));
   } catch (err) {
     if (err instanceof CatalogError) return fail(err.message, err.status);

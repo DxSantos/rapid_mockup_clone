@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import type { Artwork, Mockup } from "@/lib/types";
@@ -56,6 +55,68 @@ interface Mp4Recorder {
   captureCtx?: CanvasRenderingContext2D;
 }
 
+/**
+ * Gera um HDRI de estúdio procedural (equirretangular) com softboxes.
+ * Substitui o RoomEnvironment e dá reflexos realistas (mancha brilhante) à
+ * cerâmica, sem depender de arquivos HDR externos.
+ */
+function createStudioEnvTexture(): THREE.Texture {
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    // Fundo: teto claro → parede → piso (estúdio fotográfico).
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.42, "#eef1f5");
+    grad.addColorStop(0.5, "#dfe3e9");
+    grad.addColorStop(1, "#aab1bc");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const softbox = (cx: number, cy: number, rx: number, ry: number, intensity: number) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 1);
+      g.addColorStop(0, `rgba(255,255,255,${intensity})`);
+      g.addColorStop(0.6, `rgba(255,255,255,${intensity * 0.5})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(rx, ry);
+      ctx.translate(-cx, -cy);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // Softbox principal, secundária e preenchimento inferior.
+    softbox(w * 0.3, h * 0.24, w * 0.24, h * 0.32, 1);
+    softbox(w * 0.76, h * 0.2, w * 0.18, h * 0.24, 0.85);
+    softbox(w * 0.5, h * 0.82, w * 0.45, h * 0.22, 0.3);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Tone mapping + sombras suaves (qualidade de render profissional). */
+function RendererConfig() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = 1.05;
+    gl.outputColorSpace = THREE.SRGBColorSpace;
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  }, [gl]);
+  return null;
+}
+
 /** Iluminação de estúdio + ambiente PBR para reflexos suaves. */
 function StudioLighting() {
   const gl = useThree((s) => s.gl);
@@ -64,41 +125,36 @@ function StudioLighting() {
 
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = pmrem.fromScene(room, 0.04);
+    const envSource = createStudioEnvTexture();
+    const target = pmrem.fromEquirectangular(envSource);
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.9;
+    scene.environmentIntensity = 1;
+    envSource.dispose();
 
     return () => {
       scene.environment = null;
       target.dispose();
       pmrem.dispose();
-      room.traverse((obj) => {
-        const mesh = obj as THREE.Mesh;
-        mesh.geometry?.dispose();
-        const material = mesh.material;
-        if (Array.isArray(material)) material.forEach((m) => m.dispose());
-        else material?.dispose();
-      });
     };
   }, [gl, scene]);
 
   return (
     <>
-      <ambientLight intensity={0.5} />
-      <hemisphereLight args={[0xffffff, 0x9aa4b2, 0.5]} />
+      <ambientLight intensity={0.25} />
+      <hemisphereLight args={[0xffffff, 0x8f96a3, 0.35]} />
       <directionalLight
         ref={key}
         position={[3, 6, 4]}
-        intensity={2.4}
+        intensity={2.1}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0004}
+        shadow-radius={6}
       >
         <orthographicCamera attach="shadow-camera" args={[-0.4, 0.4, 0.4, -0.4, 0.01, 20]} />
       </directionalLight>
-      <directionalLight position={[-5, 2, -4]} intensity={0.7} />
-      <directionalLight position={[0, -3, 3]} intensity={0.2} />
+      <directionalLight position={[-5, 2, -4]} intensity={0.5} />
+      <directionalLight position={[0, -3, 3]} intensity={0.15} />
     </>
   );
 }
@@ -229,7 +285,7 @@ function Framing({
       controls.maxDistance = radius * 10;
       controls.update();
     }
-  }, [frameKey, camera, modelRef, controlsRef]);
+  }, [frameKey, camera, modelRef, controlsRef, groundRef]);
 
   return null;
 }
@@ -632,6 +688,7 @@ export function MockupScene({ mockup, artwork, stageBg, handleRef }: Props) {
             </div>
           }
         >
+          <RendererConfig />
           <StageBackground stageBg={stageBg} />
           {stageBg !== "transparent" ? <StudioBackdrop /> : null}
           <StudioLighting />
