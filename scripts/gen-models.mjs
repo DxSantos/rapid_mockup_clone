@@ -91,10 +91,19 @@ async function download(url, file) {
   return buf.length;
 }
 
+/** Conjunto inicial (economiza créditos): os 3 produtos principais. */
+const DEFAULT_FILES = ["caneca.glb", "camiseta.glb", "garrafa.glb"];
+
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
   const only = process.argv.slice(2);
-  const list = only.length ? MODELS.filter((m) => only.includes(m.file.replace(".glb", ""))) : MODELS;
+  const list = only.length
+    ? only.includes("all")
+      ? MODELS
+      : MODELS.filter((m) => only.includes(m.file.replace(".glb", "")))
+    : MODELS.filter((m) => DEFAULT_FILES.includes(m.file));
+  console.log(`Gerando ${list.length} modelo(s): ${list.map((m) => m.file).join(", ")}`);
+  console.log("(para gerar todos: node scripts/gen-models.mjs all)\n");
 
   for (const model of list) {
     console.log(`\n▶ Gerando ${model.file}…`);
